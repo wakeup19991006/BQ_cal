@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>BQ 围岩评分（GB50487）</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+            padding: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #f5f5f5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            -webkit-text-size-adjust: 100%;
+        }
+        .form-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            -webkit-overflow-scrolling: touch;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #444;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            background-color: #fff;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            -webkit-tap-highlight-color: rgba(0,0,0,0);
+            -webkit-touch-callout: none;
+        }
+        select {
+            background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3E%3Cpath fill='%23333' d='M2 0L0 2h4zm0 5L0 3h4z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 8px 10px;
+            padding-right: 30px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        button {
+            margin-top: 25px;
+            padding: 16px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 18px;
+            font-weight: 600;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            -webkit-tap-highlight-color: rgba(0,0,0,0);
+            -webkit-user-select: none;
+            user-select: none;
+            transition: background-color 0.2s;
+            touch-action: manipulation;
+        }
+        button:active, button:hover {
+            background-color: #45a049;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 6px;
+            font-size: 16px;
+            line-height: 1.5;
+            border-left: 4px solid #4CAF50;
+            -webkit-hyphens: auto;
+            hyphens: auto;
+        }
+        .result-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .details {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+            padding: 12px;
+            background-color: #fff;
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+        .test-values {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        
+        /* iOS 特定优化 */
+        @supports (-webkit-touch-callout: none) {
+            input, select {
+                font-size: 16px !important;
+            }
+            button {
+                -webkit-touch-callout: none;
+            }
+        }
+        
+        /* 移动设备优化 */
+        @media (max-width: 600px) {
+            .form-container {
+                padding: 15px;
+            }
+            input, select, button {
+                font-size: 16px;
+                min-height: 44px;
+            }
+            button {
+                padding: 18px;
+                font-size: 18px;
+            }
+            select {
+                background-position: right 15px center;
+            }
+        }
+        
+        /* 防止iOS缩放 */
+        @media screen and (-webkit-min-device-pixel-ratio:0) {
+            select,
+            textarea,
+            input {
+                font-size: 16px;
+            }
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(76, 175, 80, 0.3);
+            border-radius: 50%;
+            border-top-color: #4CAF50;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @-webkit-keyframes spin {
+            to { -webkit-transform: rotate(360deg); }
+        }
+        
+        /* 按钮点击效果 */
+        .btn-clicked {
+            background-color: #3d8b40 !important;
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <h2>BQ 围岩评分（GB50487）</h2>
+    
+    <div class="form-container">
+        <label>最大主应力 σ1 (MPa)</label>
+        <input id="stress" type="number" step="0.1" value="2.5" inputmode="decimal">
+        
+        <label>岩石饱和单轴抗压强度 Rb (MPa)</label>
+        <input id="Rb" type="number" step="0.1" value="60" inputmode="decimal">
+        
+        <label>岩体完整性系数 Kv</label>
+        <input id="Kv" type="number" step="0.01" value="0.6" inputmode="decimal">
+        
+        <label>结构面宽度(mm)</label>
+        <select id="plane_width">
+            <option value="close">闭合 w&lt;0.5</option>
+            <option value="slightlyopen">微张 0.5≤w&lt;5</option>
+            <option value="opens">张开 w≥5</option>
+        </select>
+        
+        <label>结构面充填物</label>
+        <select id="plane_fill">
+            <option value="Nofilling" selected>无充填</option>
+            <option value="rockfragmentsanddebris">岩块岩屑</option>
+            <option value="rockfragmentsmixedwithmud">岩屑夹泥</option>
+            <option value="mud-mixedrockfragments">泥夹岩屑</option>
+            <option value="mud">泥质</option>
+        </select>
+        
+        <label>结构面起伏粗糙状况</label>
+        <select id="plane_rough">
+            <option value="Undulatingandrough" selected>起伏粗糙</option>
+            <option value="Undulatingandsmooth">起伏光滑</option>
+            <option value="Flatandrough">平直粗糙</option>
+            <option value="Flatandsmooth">平直光滑</option>
+        </select>
+        
+        <label>结构面延伸长度 (m)</label>
+        <input id="plane_length" type="number" step="0.1" value="5" inputmode="decimal">
+        
+        <label>地下水条件</label>
+        <select id="water">
+            <option value="dry" selected>干燥</option>
+            <option value="drip">渗滴水</option>
+            <option value="Linearflow">线状流水</option>
+            <option value="gush">涌水</option>
+        </select>
+        
+        <label>主要结构面位置</label>
+        <select id="locationofmainstructuralsurfaces">
+            <option value="caveceiling" selected>洞顶</option>
+            <option value="side wall">边墙</option>
+        </select>
+        
+        <label>主要结构面走向与洞轴线夹角 (°)</label>
+        <input id="angle1" type="number" min="0" max="90" value="25" inputmode="numeric">
+        
+        <label>主要结构面倾角 (°)</label>
+        <input id="inclination" type="number" min="0" max="90" value="45" inputmode="numeric">
+        
+        <button id="calcButton">计算围岩类别</button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>计算中...
+        </div>
+        
+        <div id="result">
+            <div class="result-title">计算结果</div>
+            请点击上方"计算围岩类别"按钮
+        </div>
+        
+        <div class="test-values">
+            <strong>测试用例：</strong><br>
+            Rb=60MPa, Kv=0.6, 应力=2.5MPa<br>
+            结构面：闭合、无充填、起伏粗糙、5m<br>
+            地下水：干燥，夹角=25°，倾角=45°，位置=洞顶
+        </div>
+    </div>
+
+    <script>
+        // ============ iOS检测和兼容性修复 ============
+        var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        var isQQBrowser = /QQBrowser/.test(navigator.userAgent);
+        var isSafari = /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
+        
+        console.log("设备检测: iOS=" + isIOS + ", QQ浏览器=" + isQQBrowser + ", Safari=" + isSafari);
+        
+        // 修复iOS输入框焦点问题
+        if (isIOS) {
+            document.addEventListener('touchstart', function() {}, {passive: true});
+        }
+        
+        // ============ 原始计算函数（保持你的代码不变） ============
+        // GB50487-2008 围岩BQ法 参数表
+        var STRUCTURE_CORRECTION = {
+            spacing: {
+                ">1.0": 0,
+                "0.5-1.0": -5,
+                "0.2-0.5": -10,
+                "<0.2": -20
+            },
+            condition: {
+                "good": 0,        // 粗糙、无充填
+                "fair": -5,       // 较粗糙、少量充填
+                "poor": -15,      // 平直、有充填
+                "very_poor": -25  // 光滑、软弱充填
+            },
+            orientation: {
+                "favorable": 0,
+                "fair": -5,
+                "unfavorable": -10,
+                "very_unfavorable": -15
+            }
+        };
+
+        var WATER_CORRECTION = {
+            "dry": 0,
+            "drip": -10,
+            "Linearflow": -20,
+            "gush": -30
+        };
+
+        var STRESS_CORRECTION = [
+            { max: 5, delta: 0 },
+            { max: 10, delta: -5 },
+            { max: 20, delta: -10 },
+            { max: Infinity, delta: -20 }
+        ];
+
+        // 岩石强度评分表
+        var ROCK_STRENGTH_SCORE = [
+            { type: "坚硬岩", minRb: 100, maxRb: Infinity, minScore: 30, maxScore: 30 },
+            { type: "坚硬岩", minRb: 60, maxRb: 100, minScore: 20, maxScore: 30 },
+            { type: "中硬岩", minRb: 30, maxRb: 60, minScore: 10, maxScore: 20 },
+            { type: "较软岩", minRb: 15, maxRb: 30, minScore: 5, maxScore: 10 },
+            { type: "软岩", minRb: 5, maxRb: 15, minScore: 0, maxScore: 5 },
+            { type: "极软岩", minRb: 0, maxRb: 5, minScore: 0, maxScore: 0 }
+        ];
+
+        // 岩体完整程度评分表（硬质岩）
+        var ROCK_INTEGRITY_SCORE_HARD = [
+            { type: "完整", minKv: 0.75, maxKv: 1.0, minScore: 30, maxScore: 40 },
+            { type: "较完整", minKv: 0.55, maxKv: 0.75, minScore: 22, maxScore: 30 },
+            { type: "完整性差", minKv: 0.35, maxKv: 0.55, minScore: 14, maxScore: 22 },
+            { type: "较破碎", minKv: 0.15, maxKv: 0.35, minScore: 6, maxScore: 14 },
+            { type: "破碎", minKv: 0, maxKv: 0.15, minScore: 0, maxScore: 6 }
+        ];
+
+        // 岩体完整程度评分表（软质岩）
+        var ROCK_INTEGRITY_SCORE_SOFT = [
+            { type: "完整", minKv: 0.75, maxKv: 1.0, minScore: 19, maxScore: 25 },
+            { type: "较完整", minKv: 0.55, maxKv: 0.75, minScore: 14, maxScore: 19 },
+            { type: "完整性差", minKv: 0.35, maxKv: 0.55, minScore: 9, maxScore: 14 },
+            { type: "较破碎", minKv: 0.15, maxKv: 0.35, minScore: 4, maxScore: 9 },
+            { type: "破碎", minKv: 0, maxKv: 0.15, minScore: 0, maxScore: 4 }
+        ];
+
+        // 结构面状态评分表 N.0.9-3
+        var STRUCTURAL_CONDITION_SCORE = {
+            // 硬质岩 (Rb > 30MPa)
+            "hard": {
+                // W < 0.5mm (闭合)
+                "close": {
+                    "Nofilling": {
+                        "Undulatingandrough": 27,      // 起伏粗糙
+                        "Flatandsmooth": 21            // 平直光滑
+                    }
+                },
+                // 0.5 ≤ W < 5.0mm (微张)
+                "slightlyopen": {
+                    "Nofilling": {
+                        "Undulatingandrough": 24,      // 起伏粗糙
+                        "Undulatingandsmooth": 21,     // 起伏光滑
+                        "Flatandrough": 21,           // 平直粗糙
+                        "Flatandsmooth": 15            // 平直光滑
+                    },
+                    "rockfragmentsanddebris": {
+                        "Undulatingandrough": 21,      // 起伏粗糙
+                        "Undulatingandsmooth": 17,     // 起伏光滑
+                        "Flatandrough": 17,           // 平直粗糙
+                        "Flatandsmooth": 12            // 平直光滑
+                    },
+                    "rockfragmentsmixedwithmud": {
+                        "Undulatingandrough": 15,      // 起伏粗糙
+                        "Undulatingandsmooth": 12,     // 起伏光滑
+                        "Flatandrough": 12,           // 平直粗糙
+                        "Flatandsmooth": 9            // 平直光滑
+                    }
+                },
+                // W ≥ 5.0mm (张开)
+                "opens": {
+                    "mud-mixedrockfragments": {
+                        "Undulatingandrough": 12,      // 起伏粗糙
+                        "Undulatingandsmooth": 12,     // 起伏光滑
+                        "Flatandrough": 12,           // 平直粗糙
+                        "Flatandsmooth": 12            // 平直光滑
+                    },
+                    "mud": {
+                        "Undulatingandrough": 6,      // 起伏粗糙
+                        "Undulatingandsmooth": 6,     // 起伏光滑
+                        "Flatandrough": 6,           // 平直粗糙
+                        "Flatandsmooth": 6            // 平直光滑
+                    },
+                    "Nofilling": {
+                        "Undulatingandrough": 2,      // 起伏粗糙
+                        "Undulatingandsmooth": 2,     // 起伏光滑
+                        "Flatandrough": 2,           // 平直粗糙
+                        "Flatandsmooth": 2            // 平直光滑
+                    }
+                }
+            },
+            // 较软岩 (15MPa < Rb ≤ 30MPa)
+            "softMedium": {
+                // W < 0.5mm
+                "close": {
+                    "Nofilling": {
+                        "Undulatingandrough": 27,      // 起伏粗糙
+                        "Flatandsmooth": 21            // 平直光滑
+                    }
+                },
+                // 0.5 ≤ W < 5.0mm
+                "slightlyopen": {
+                    "Nofilling": {
+                        "Undulatingandrough": 24,      // 起伏粗糙
+                        "Undulatingandsmooth": 21,     // 起伏光滑
+                        "Flatandrough": 21,           // 平直粗糙
+                        "Flatandsmooth": 15            // 平直光滑
+                    },
+                    "rockfragmentsanddebris": {
+                        "Undulatingandrough": 21,      // 起伏粗糙
+                        "Undulatingandsmooth": 17,     // 起伏光滑
+                        "Flatandrough": 17,           // 平直粗糙
+                        "Flatandsmooth": 12            // 平直光滑
+                    },
+                    "rockfragmentsmixedwithmud": {
+                        "Undulatingandrough": 15,      // 起伏粗糙
+                        "Undulatingandsmooth": 12,     // 起伏光滑
+                        "Flatandrough": 12,           // 平直粗糙
+                        "Flatandsmooth": 9            // 平直光滑
+                    }
+                },
+                // W ≥ 5.0mm (张开)
+                "opens": {
+                    "mud-mixedrockfragments": {
+                        "Undulatingandrough": 12,      // 起伏粗糙
+                        "Undulatingandsmooth": 12,     // 起伏光滑
+                        "Flatandrough": 12,           // 平直粗糙
+                        "Flatandsmooth": 12            // 平直光滑
+                    },
+                    "mud": {
+                        "Undulatingandrough": 6,      // 起伏粗糙
+                        "Undulatingandsmooth": 6,     // 起伏光滑
+                        "Flatandrough": 6,           // 平直粗糙
+                        "Flatandsmooth": 6            // 平直光滑
+                    },
+                    "Nofilling": {
+                        "Undulatingandrough": 2,      // 起伏粗糙
+                        "Undulatingandsmooth": 2,     // 起伏光滑
+                        "Flatandrough": 2,           // 平直粗糙
+                        "Flatandsmooth": 2            // 平直光滑
+                    }
+                }
+            },
+            // 软岩 (Rb ≤ 15MPa)
+            "soft": {
+                // W < 0.5mm
+                "close": {
+                    "Nofilling": {
+                        "Undulatingandrough": 18,      // 起伏粗糙
+                        "Flatandsmooth": 14            // 平直光滑
+                    }
+                },
+                // 0.5 ≤ W < 5.0mm
+                "slightlyopen": {
+                    "Nofilling": {
+                        "Undulatingandrough": 17,      // 起伏粗糙
+                        "Undulatingandsmooth": 14,     // 起伏光滑
+                        "Flatandrough": 14,           // 平直粗糙
+                        "Flatandsmooth": 8            // 平直光滑
+                    },
+                    "rockfragmentsanddebris": {
+                        "Undulatingandrough": 14,      // 起伏粗糙
+                        "Undulatingandsmooth": 11,     // 起伏光滑
+                        "Flatandrough": 11,           // 平直粗糙
+                        "Flatandsmooth": 8            // 平直光滑
+                    },
+                    "rockfragmentsmixedwithmud": {
+                        "Undulatingandrough": 10,      // 起伏粗糙
+                        "Undulatingandsmooth": 8,     // 起伏光滑
+                        "Flatandrough": 8,           // 平直粗糙
+                        "Flatandsmooth": 6            // 平直光滑
+                    }
+                },
+                // W ≥ 5.0mm (张开)
+                "opens": {
+                    "mud-mixedrockfragments": {
+                        "Undulatingandrough": 8,      // 起伏粗糙
+                        "Undulatingandsmooth": 8,     // 起伏光滑
+                        "Flatandrough": 8,           // 平直粗糙
+                        "Flatandsmooth": 8            // 平直光滑
+                    },
+                    "mud": {
+                        "Undulatingandrough": 4,      // 起伏粗糙
+                        "Undulatingandsmooth": 4,     // 起伏光滑
+                        "Flatandrough": 4,           // 平直粗糙
+                        "Flatandsmooth": 4            // 平直光滑
+                    },
+                    "Nofilling": {
+                        "Undulatingandrough": 1,      // 起伏粗糙
+                        "Undulatingandsmooth": 1,     // 起伏光滑
+                        "Flatandrough": 1,           // 平直粗糙
+                        "Flatandsmooth": 1            // 平直光滑
+                    }
+                }
+            }
+        };
+
+        // 结构面延伸长度修正
+        var STRUCTURAL_LENGTH_CORRECTION = {
+            "hard": { "short": 3, "long": -3 },       // 延伸长度<3m加3分，>10m减3分
+            "softMedium": { "short": 3, "long": -3 }, // 较软岩同硬质岩
+            "soft": { "short": 2, "long": -2 }        // 软岩延伸长度<3m加2分，>10m减2分
+        };
+
+        // B+C的和约束条件
+        var BC_SUM_LIMITS = [
+            { minRb: 30, maxRb: 60, limit: 65 },   // 60MPa ≥ Rb > 30MPa，B+C ≤ 65
+            { minRb: 15, maxRb: 30, limit: 55 },   // 30MPa ≥ Rb > 15MPa，B+C ≤ 55
+            { minRb: 5, maxRb: 15, limit: 40 },    // 15MPa ≥ Rb > 5MPa，B+C ≤ 40
+            { minRb: 0, maxRb: 5, limit: 0 }       // Rb ≤ 5MPa，B和C不参加评分
+        ];
+
+        // 地下水评分表
+        var GROUNDWATER_SCORE = [
+            { Tmin: 85, Tmax: Infinity, drip: { min: 0, max: 0 }, Linearflow: { min: -1, max: -1 }, gush: { min: -4, max: -4 } },
+            { Tmin: 65, Tmax: 85, drip: { min: -1, max: -1 }, Linearflow: { min: -4, max: -4 }, gush: { min: -8, max: -8 } },
+            { Tmin: 45, Tmax: 65, drip: { min: -4, max: -4 }, Linearflow: { min: -8, max: -8 }, gush: { min: -12, max: -12 } },
+            { Tmin: 25, Tmax: 45, drip: { min: -8, max: -8 }, Linearflow: { min: -12, max: -12 }, gush: { min: -16, max: -16 } },
+            { Tmin: 0, Tmax: 25, drip: { min: -12, max: -12 }, Linearflow: { min: -16, max: -16 }, gush: { min: -19, max: -19 } }
+        ];
+
+        // 主要结构面产状评分表
+        var STRUCTURAL_SURFACE_SCORE = {
+            "caveceiling": { // 洞顶
+                "90-60": { // β在90°-60°之间
+                    ">70": 0,    // α>70°
+                    "70-45": -2, // 70°≥α>45°
+                    "45-20": -5, // 45°≥α>20°
+                    "<20": -10   // α<20°
+                },
+                "60-30": { // β在60°-30°之间
+                    ">70": -2,
+                    "70-45": -5,
+                    "45-20": -10,
+                    "<20": -12
+                },
+                "<30": { // β<30°
+                    ">70": -5,
+                    "70-45": -10,
+                    "45-20": -12,
+                    "<20": -12
+                }
+            },
+            "side wall": { // 边墙
+                "90-60": {
+                    ">70": -2,
+                    "70-45": -5,
+                    "45-20": -2,
+                    "<20": 0
+                },
+                "60-30": {
+                    ">70": -5,
+                    "70-45": -10,
+                    "45-20": -2,
+                    "<20": 0
+                },
+                "<30": {
+                    ">70": -10,
+                    "70-45": -12,
+                    "45-20": -5,
+                    "<20": 0
+                }
+            }
+        };
+
+        console.log("围岩评分数据加载完成");
+        
+        // ============ 计算函数（保持你的代码不变） ============
+        
+        // 计算岩石强度评分A（插值计算）
+        function calculateRockStrengthScore(Rb) {
+            console.log("计算岩石强度评分，Rb=" + Rb);
+            if (Rb >= 100) return 30; // 大于100MPa，评分为30
+            if (Rb <= 5) return 0;    // 小于5MPa，评分为0
+            
+            // 找到对应的评分区间
+            for (var i = 0; i < ROCK_STRENGTH_SCORE.length; i++) {
+                var range = ROCK_STRENGTH_SCORE[i];
+                if (Rb >= range.minRb && Rb <= range.maxRb) {
+                    // 线性插值计算
+                    var rangeSize = range.maxRb - range.minRb;
+                    var scoreRange = range.maxScore - range.minScore;
+                    var position = (Rb - range.minRb) / rangeSize;
+                    var score = Math.round(range.minScore + (scoreRange * position));
+                    console.log("岩石强度评分结果: " + score);
+                    return score;
+                }
+            }
+            
+            return 0; // 默认返回0
+        }
+
+        // 计算岩体完整性评分B（插值计算）
+        function calculateRockIntegrityScore(Rb, Kv) {
+            console.log("计算岩体完整性评分，Rb=" + Rb + ", Kv=" + Kv);
+            // 判断是硬质岩还是软质岩
+            var isHardRock = Rb > 30;
+            var scoreTable = isHardRock ? ROCK_INTEGRITY_SCORE_HARD : ROCK_INTEGRITY_SCORE_SOFT;
+            
+            if (Kv >= 1.0) Kv = 0.999; // 防止超出范围
+            if (Kv <= 0) return 0;      // Kv为0或负数，评分为0
+            
+            // 找到对应的评分区间
+            for (var i = 0; i < scoreTable.length; i++) {
+                var range = scoreTable[i];
+                if (Kv >= range.minKv && Kv <= range.maxKv) {
+                    // 线性插值计算
+                    var rangeSize = range.maxKv - range.minKv;
+                    var scoreRange = range.maxScore - range.minScore;
+                    var position = (Kv - range.minKv) / rangeSize;
+                    var score = Math.round(range.minScore + (scoreRange * position));
+                    console.log("岩体完整性评分结果: " + score);
+                    return score;
+                }
+            }
+            
+            return 0; // 默认返回0
+        }
+
+        // 根据Rb确定岩石类型
+        function getRockType(Rb) {
+            if (Rb > 30) return "hard";         // 硬质岩
+            else if (Rb > 15) return "softMedium"; // 较软岩
+            else return "soft";                 // 软岩
+        }
+
+        // 计算结构面状态评分C
+        function calculateStructuralConditionScore(Rb, plane_width, plane_fill, plane_rough, plane_length) {
+            console.log("计算结构面状态评分，Rb=" + Rb + ", width=" + plane_width + ", fill=" + plane_fill + ", rough=" + plane_rough + ", length=" + plane_length);
+            
+            var rockType = getRockType(Rb);
+            console.log("岩石类型: " + rockType);
+            
+            // 获取对应的评分表
+            var scoreTable = STRUCTURAL_CONDITION_SCORE[rockType];
+            if (!scoreTable) {
+                console.log("未找到对应的评分表");
+                return 0;
+            }
+            
+            // 获取宽度对应的子表
+            var widthTable = scoreTable[plane_width];
+            if (!widthTable) {
+                console.log("未找到宽度对应的评分表");
+                return 0;
+            }
+            
+            // 获取充填物对应的子表
+            var fillTable = widthTable[plane_fill];
+            if (!fillTable) {
+                console.log("未找到充填物对应的评分表，fill=" + plane_fill);
+        
+                // 尝试查找可用的充填物
+                var availableFills = Object.keys(widthTable);
+                if (availableFills.length > 0) {
+                    // 使用第一个可用的充填物
+                    fillTable = widthTable[availableFills[0]];
+                    console.log("使用充填物: " + availableFills[0]);
+                } else {
+                    return 0;
+                }
+            }
+            
+            // 获取起伏粗糙状况对应的分数
+            var score = fillTable[plane_rough];
+            if (score === undefined) {
+                console.log("未找到粗糙状况对应的分数，rough=" + plane_rough);
+        
+                // 尝试查找可用的粗糙状况
+                var availableRoughs = Object.keys(fillTable);
+                if (availableRoughs.length > 0) {
+                    // 使用第一个可用的粗糙状况
+                    score = fillTable[availableRoughs[0]];
+                    console.log("使用粗糙状况: " + availableRoughs[0] + ", 分数: " + score);
+                } else {
+                    return 0;
+                }
+            }
+            
+            console.log("基础结构面评分: " + score);
+            
+            // 应用延伸长度修正
+            var lengthCorrection = STRUCTURAL_LENGTH_CORRECTION[rockType];
+            if (lengthCorrection) {
+                if (plane_length < 3) {
+                    score += lengthCorrection.short;
+                    console.log("延伸长度<3m，加" + lengthCorrection.short + "分");
+                } else if (plane_length > 10) {
+                    score += lengthCorrection.long;
+                    console.log("延伸长度>10m，减" + (-lengthCorrection.long) + "分");
+                }
+            }
+            
+            // 结构面状态最低分为0
+            score = Math.max(0, score);
+            console.log("最终结构面状态评分: " + score);
+            return score;
+        }
+
+        // 判断是否需要应用B+C约束
+        function applyBCConstraint(Rb, B, C) {
+            console.log("应用B+C约束，Rb=" + Rb + ", B=" + B + ", C=" + C);
+            
+            // 如果Rb ≤ 5MPa，B和C不参加评分（都取0）
+            if (Rb <= 5) {
+                console.log("Rb≤5MPa，B和C不参加评分");
+                return { B: 0, C: 0 };
+            }
+            
+            var BC_sum = B + C;
+            console.log("B+C总和: " + BC_sum);
+            
+            // 应用约束条件
+            for (var i = 0; i < BC_SUM_LIMITS.length; i++) {
+                var limit = BC_SUM_LIMITS[i];
+                if (Rb > limit.minRb && Rb <= limit.maxRb) {
+                    console.log("适用约束条件: " + limit.minRb + " < Rb ≤ " + limit.maxRb + ", 限制值: " + limit.limit);
+                    if (BC_sum > limit.limit) {
+                        // 需要限制，按比例缩减B和C
+                        var ratio = limit.limit / BC_sum;
+                        var newB = Math.round(B * ratio);
+                        var newC = Math.round(C * ratio);
+                        console.log("B+C超过限制，按比例缩减: B=" + newB + ", C=" + newC);
+                        return {
+                            B: newB,
+                            C: newC
+                        };
+                    }
+                    break;
+                }
+            }
+            
+            console.log("B+C未超过限制，保持原值");
+            return { B: B, C: C };
+        }
+
+        // 计算围岩强度应力比S
+        function calculateStrengthStressRatio(Rb, Kv, stress) {
+            if (stress === 0 || isNaN(stress)) {
+                console.log("应力为0，返回无穷大");
+                return Infinity;
+            }
+            var S = (Rb * Kv) / stress;
+            console.log("围岩强度应力比 S = (" + Rb + " × " + Kv + ") / " + stress + " = " + S);
+            return S;
+        }
+
+        // 计算地下水评分D（取中位数）
+        function calculateGroundwaterScore(T_prime, waterCondition) {
+            console.log("计算地下水评分，T'=" + T_prime + ", 地下水条件=" + waterCondition);
+            
+            if (waterCondition === 'dry') {
+                console.log("干燥状态，评分为0");
+                return 0;
+            }
+            
+            // 找到对应的T'区间
+            for (var i = 0; i < GROUNDWATER_SCORE.length; i++) {
+                var range = GROUNDWATER_SCORE[i];
+                if (T_prime >= range.Tmin && T_prime <= range.Tmax) {
+                    var scoreRange;
+                    
+                    // 根据地下水条件选择对应的分数范围
+                    switch(waterCondition) {
+                        case 'drip':
+                            scoreRange = range.drip;
+                            break;
+                        case 'Linearflow':
+                            scoreRange = range.Linearflow;
+                            break;
+                        case 'gush':
+                            scoreRange = range.gush;
+                            break;
+                        default:
+                            return 0;
+                    }
+                    
+                    // 取中位数
+                    var score = Math.round((scoreRange.min + scoreRange.max) / 2);
+                    console.log("地下水评分: " + score);
+                    return score;
+                }
+            }
+            
+            console.log("未找到对应的地下水评分区间");
+            return 0;
+        }
+
+        // 计算主要结构面产状评分E
+        function calculateStructuralSurfaceScore(angle1, inclination, location, Kv) {
+            console.log("计算结构面产状评分，夹角=" + angle1 + "°, 倾角=" + inclination + "°, 位置=" + location + ", Kv=" + Kv);
+            
+            // 根据规范：完整性差、较破碎和破碎的围岩不进行主要结构面产状评分的修正
+            if (Kv <= 0.55) {
+                console.log("Kv≤0.55，不进行结构面产状评分修正");
+                return 0;
+            }
+            
+            // 确定β区间
+            var betaRange;
+            if (angle1 >= 60 && angle1 <= 90) {
+                betaRange = "90-60";
+            } else if (angle1 >= 30 && angle1 < 60) {
+                betaRange = "60-30";
+            } else if (angle1 < 30) {
+                betaRange = "<30";
+            } else {
+                console.log("夹角不在范围内");
+                return 0; // 角度不在范围内
+            }
+            
+            console.log("β区间: " + betaRange);
+            
+            // 确定α区间
+            var alphaRange;
+            if (inclination > 70) {
+                alphaRange = ">70";
+            } else if (inclination > 45 && inclination <= 70) {
+                alphaRange = "70-45";
+            } else if (inclination > 20 && inclination <= 45) {
+                alphaRange = "45-20";
+            } else if (inclination <= 20) {
+                alphaRange = "<20";
+            } else {
+                console.log("倾角不在范围内");
+                return 0; // 倾角不在范围内
+            }
+            
+            console.log("α区间: " + alphaRange);
+            
+            // 查找对应的评分
+            var locationTable = STRUCTURAL_SURFACE_SCORE[location];
+            if (!locationTable) {
+                console.log("未找到位置对应的评分表");
+                return 0;
+            }
+            
+            var betaTable = locationTable[betaRange];
+            if (!betaTable) {
+                console.log("未找到β区间对应的评分表");
+                return 0;
+            }
+            
+            var score = betaTable[alphaRange] || 0;
+            console.log("结构面产状评分: " + score);
+            return score;
+        }
+
+        // 根据T确定基本围岩类别（不考虑S降级）
+        function getRockClass(T) {
+            if (T > 85) return "Ⅰ类";
+            if (T > 65 && T <= 85) return "Ⅱ类";
+            if (T > 45 && T <= 65) return "Ⅲ类";
+            if (T > 25 && T <= 45) return "Ⅳ类";
+            return "Ⅴ类";
+        }
+
+        // 根据T和S确定围岩类别（考虑降级）
+        function getRockClassWithS(T, S) {
+            console.log("确定围岩类别，T=" + T + ", S=" + S);
+            
+            // 根据表N.0.7先确定基本类别
+            var rockClass = getRockClass(T);
+            console.log("基本围岩类别: " + rockClass);
+            
+            // V类围岩不考虑降级
+            if (rockClass === "Ⅴ类") {
+                console.log("V类围岩不降级");
+                return rockClass;
+            }
+            
+            // 根据表N.0.7检查是否需要降级
+            var needDowngrade = false;
+            
+            switch(rockClass) {
+                case "Ⅱ类":
+                    if (S <= 4) needDowngrade = true;
+                    break;
+                case "Ⅲ类":
+                case "Ⅳ类":
+                    if (S <= 2) needDowngrade = true;
+                    break;
+            }
+            
+            console.log("是否需要降级: " + needDowngrade);
+            
+            // 如果需要降级
+            if (needDowngrade) {
+                var newClass;
+                switch(rockClass) {
+                    case "Ⅰ类": newClass = "Ⅱ类"; break;  // I类不降级，但逻辑上不会到这里
+                    case "Ⅱ类": newClass = "Ⅲ类"; break;
+                    case "Ⅲ类": newClass = "Ⅳ类"; break;
+                    case "Ⅳ类": newClass = "Ⅴ类"; break;
+                    default: newClass = rockClass; break;
+                }
+                console.log("降级后围岩类别: " + newClass);
+                return newClass;
+            }
+            
+            console.log("最终围岩类别: " + rockClass);
+            return rockClass;
+        }
+
+        // 计算BQ的主函数
+        function calculateBQ(params) {
+            console.log("========== 开始计算围岩评分 ==========");
+            
+            // 1. 计算岩石强度评分A
+            var A = calculateRockStrengthScore(params.Rb);
+            
+            // 2. 计算岩体完整性评分B
+            var B = calculateRockIntegrityScore(params.Rb, params.Kv);
+            
+            // 3. 计算结构面状态评分C
+            var C = calculateStructuralConditionScore(
+                params.Rb,
+                params.plane_width,
+                params.plane_fill,
+                params.plane_rough,
+                params.plane_length
+            );
+
+            // 4. 应用B+C约束条件
+            var constrainedBC = applyBCConstraint(params.Rb, B, C);
+            var B_constrained = constrainedBC.B;
+            var C_constrained = constrainedBC.C;
+
+            // 5. 计算基本因素评分T' = A + B + C（约束后）
+            var T_prime = A + B_constrained + C_constrained;
+            console.log("基本因素评分 T' = " + A + " + " + B_constrained + " + " + C_constrained + " = " + T_prime);
+            
+            // 6. 计算地下水评分D
+            var D = calculateGroundwaterScore(T_prime, params.water);
+            
+            // 7. 计算主要结构面产状评分E
+            var E = calculateStructuralSurfaceScore(
+                params.angle1 || 0, 
+                params.inclination || 0, 
+                params.location || "caveceiling", 
+                params.Kv
+            );
+            
+            // 8. 计算围岩总评分T = A + B + C - D - E
+            var T = T_prime + D + E; // D和E都是负数
+            console.log("围岩总评分 T = " + T_prime + " + (" + D + ") + (" + E + ") = " + T);
+            
+            // 9. 计算围岩强度应力比S
+            var S = calculateStrengthStressRatio(params.Rb, params.Kv, params.stress);
+            
+            // 10. 确定围岩类别（考虑S降级）
+            var rockClass = getRockClassWithS(T, S);
+            
+            console.log("========== 计算完成 ==========");
+            
+            return {
+                T: Math.max(0, Math.round(T)),
+                S: S,
+                class: rockClass,
+                components: {
+                    A: A,
+                    B: B,
+                    B_constrained: B_constrained,
+                    C: C,
+                    C_constrained: C_constrained,
+                    D: D,
+                    E: E,
+                    T_prime: T_prime
+                }
+            };
+        }
+
+        // ============ 专门为iOS优化的计算函数 ============
+        function performCalculation() {
+            console.log("开始计算...");
+            
+            try {
+                // 显示加载动画
+                var loadingIndicator = document.getElementById('loading');
+                var resultDiv = document.getElementById('result');
+                var calcButton = document.getElementById('calcButton');
+                
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'block';
+                    resultDiv.style.display = 'none';
+                }
+                
+                // 添加按钮点击效果
+                if (calcButton) {
+                    calcButton.classList.add('btn-clicked');
+                    calcButton.disabled = true;
+                }
+                
+                // iOS上使用setTimeout避免UI阻塞
+                if (isIOS || isQQBrowser) {
+                    setTimeout(function() {
+                        calculateAndShowResult();
+                    }, 100);
+                } else {
+                    calculateAndShowResult();
+                }
+                
+            } catch (error) {
+                console.error("计算错误:", error);
+                showResult('错误', '计算出错：' + error.message + '<br>请检查输入参数是否有效');
+                restoreButtonState();
+            }
+        }
+        
+        function calculateAndShowResult() {
+            try {
+                // 收集所有参数
+                var params = {
+                    Rb: parseFloat(document.getElementById('Rb').value) || 0,
+                    Kv: parseFloat(document.getElementById('Kv').value) || 0,
+                    stress: parseFloat(document.getElementById('stress').value) || 0,
+                    plane_width: document.getElementById('plane_width').value,
+                    plane_fill: document.getElementById('plane_fill').value,
+                    plane_rough: document.getElementById('plane_rough').value,
+                    plane_length: parseFloat(document.getElementById('plane_length').value) || 5,
+                    water: document.getElementById('water').value,
+                    location: document.getElementById('locationofmainstructuralsurfaces').value,
+                    angle1: parseFloat(document.getElementById('angle1').value) || 0,
+                    inclination: parseFloat(document.getElementById('inclination').value) || 0
+                };
+                
+                console.log("输入参数:", params);
+                
+                // 参数检查
+                if (params.Rb <= 0 || params.Kv <= 0) {
+                    showResult('错误', '请输入有效的Rb和Kv值');
+                    restoreButtonState();
+                    return;
+                }
+                
+                var result = calculateBQ(params);
+                //console.log("计算结果:", result);
+                
+                var html = `
+                    <strong>围岩总评分 T = ${result.T}</strong><br>
+                    <strong>围岩类别：${result.class}</strong><br>
+                    围岩强度应力比 S = ${result.S.toFixed(2)}<br><br>
+                    <div class="details">
+                        <strong>详细评分：</strong><br>
+                        岩石强度评分 A = ${result.components.A}<br>
+                        岩体完整性评分 B = ${result.components.B}${result.components.B !== result.components.B_constrained ? `（约束后：${result.components.B_constrained}）` : ''}<br>
+                        结构面状态评分 C = ${result.components.C}${result.components.C !== result.components.C_constrained ? `（约束后：${result.components.C_constrained}）` : ''}<br>
+                        地下水评分 D = ${result.components.D}<br>
+                        结构面产状评分 E = ${result.components.E}<br>
+                        基本因素评分 T' = ${result.components.T_prime}<br>
+                        <em>注：T = A + B + C - D - E</em>
+                    </div>
+                `;
+                
+                // iOS上延迟显示结果，确保UI更新
+                if (isIOS || isQQBrowser) {
+                    setTimeout(function() {
+                        showResult('计算结果', html);
+                        restoreButtonState();
+                    }, 200);
+                } else {
+                    showResult('计算结果', html);
+                    restoreButtonState();
+                }
+                
+            } catch (error) {
+                console.error("计算过程错误:", error);
+                showResult('错误', '计算过程出错：' + error.message);
+                restoreButtonState();
+            }
+        }
+        
+        function showResult(title, content) {
+            // 隐藏加载动画
+            var loadingIndicator = document.getElementById('loading');
+            var resultDiv = document.getElementById('result');
+            
+            if (loadingIndicator) {
+                loadingIndicator.style.display = 'none';
+            }
+            
+            // 显示结果
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <div class="result-title">${title}</div>
+                ${content}
+            `;
+            
+            // iOS上滚动到结果
+            if (isIOS) {
+                setTimeout(function() {
+                    resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 300);
+            }
+        }
+        
+        function restoreButtonState() {
+            var calcButton = document.getElementById('calcButton');
+            if (calcButton) {
+                calcButton.classList.remove('btn-clicked');
+                calcButton.disabled = false;
+            }
+        }
+        
+        // ============ iOS专用事件绑定 ============
+        function setupIOSEvents() {
+            var calcButton = document.getElementById('calcButton');
+            if (!calcButton) return;
+            
+            // iOS和QQ浏览器需要特殊处理
+            if (isIOS || isQQBrowser) {
+                console.log("设置iOS专用事件处理器");
+                
+                // 清除现有事件（避免重复）
+                var newButton = calcButton.cloneNode(true);
+                calcButton.parentNode.replaceChild(newButton, calcButton);
+                calcButton = newButton;
+                
+                // iOS Safari: 使用touchstart和touchend
+                calcButton.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    this.style.opacity = '0.8';
+                }, { passive: false });
+                
+                calcButton.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    this.style.opacity = '1';
+                    performCalculation();
+                }, { passive: false });
+                
+                calcButton.addEventListener('touchcancel', function() {
+                    this.style.opacity = '1';
+                });
+                
+                // 添加click事件作为备用
+                calcButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    performCalculation();
+                });
+                
+            } else {
+                // 安卓和其他浏览器：使用click
+                calcButton.addEventListener('click', performCalculation);
+            }
+            
+            console.log("按钮事件绑定完成");
+        }
+        
+        // ============ 页面初始化 ============
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM加载完成，初始化iOS适配...");
+            
+            // 设置iOS专用事件
+            setupIOSEvents();
+            
+            // iOS特殊处理：修复键盘问题
+            if (isIOS) {
+                // 修复iOS键盘遮挡问题
+                var inputs = document.querySelectorAll('input, select');
+                inputs.forEach(function(input) {
+                    input.addEventListener('focus', function() {
+                        window.setTimeout(function() {
+                            document.activeElement.scrollIntoView({ 
+                                behavior: 'smooth', 
+                                block: 'center' 
+                            });
+                        }, 200);
+                    });
+                });
+                
+                // 修复iOS点击延迟
+                document.addEventListener('touchstart', function() {}, {passive: true});
+            }
+            
+            // 显示就绪提示
+            console.log("BQ围岩评分系统已加载完成，支持iOS系统");
+            
+            // 添加测试提示
+            setTimeout(function() {
+                console.log("系统就绪，可以点击计算按钮");
+            }, 500);
+        });
+        
+        // iOS页面恢复处理
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                // 页面从缓存恢复，重新绑定事件
+                console.log("页面从缓存恢复，重新绑定事件");
+                setupIOSEvents();
+            }
+        });
+        
+        // 防止iOS橡皮筋效果过度
+        document.addEventListener('touchmove', function(e) {
+            if (e.target.tagName === 'SELECT') {
+                e.stopPropagation();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
